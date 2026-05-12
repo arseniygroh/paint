@@ -12,7 +12,7 @@ public class App extends JFrame {
     private JPanel canvas;
 
     public App() {
-        setTitle("Редактор Вишивки");
+        setTitle("Піксельна вишивка. Автор: Арсеній Грох");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
