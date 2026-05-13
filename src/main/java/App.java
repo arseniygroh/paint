@@ -1,6 +1,9 @@
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 public class App extends JFrame {
     private static final int ROWS = 30;
@@ -98,6 +101,9 @@ public class App extends JFrame {
             canvas.repaint();
         });
 
+        JButton saveButton = new JButton("Зберегти орнамент");
+        saveButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        saveButton.addActionListener(e -> saveImageToFile());
 
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         JLabel colorLabel = new JLabel("Поточний колір:");
@@ -109,13 +115,67 @@ public class App extends JFrame {
         toolsPanel.add(colorButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         toolsPanel.add(eraserButton);
-        toolsPanel.add(Box.createRigidArea(new Dimension(0, 30)));
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         toolsPanel.add(clearButton);
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        toolsPanel.add(saveButton);
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
 
         add(toolsPanel, BorderLayout.EAST);
 
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void saveImageToFile() {
+        FileDialog fd = new FileDialog(this, "Зберегти вишивку (допишіть .png або .jpg)", FileDialog.SAVE);
+        fd.setVisible(true);
+        String directory = fd.getDirectory();
+        String filename = fd.getFile();
+
+        if (filename != null) {
+
+            String lowerName = filename.toLowerCase();
+            boolean isJpeg = lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg");
+            boolean isPng = lowerName.endsWith(".png");
+
+            if (!isJpeg && !isPng) {
+                filename += ".png";
+            }
+
+            String fullPath = directory + filename;
+
+            try {
+                int exportCellSize = 20;
+                int width = COLS * exportCellSize;
+                int height = ROWS * exportCellSize;
+
+                int imageType = isJpeg ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB;
+                BufferedImage image = new BufferedImage(width, height, imageType);
+                Graphics2D g2d = image.createGraphics();
+
+                if (isJpeg) {
+                    g2d.setColor(Color.WHITE);
+                    g2d.fillRect(0, 0, width, height);
+                }
+
+                for (int r = 0; r < ROWS; r++) {
+                    for (int c = 0; c < COLS; c++) {
+                        g2d.setColor(grid[r][c]);
+                        g2d.fillRect(c * exportCellSize, r * exportCellSize, exportCellSize, exportCellSize);
+
+                        g2d.setColor(Color.LIGHT_GRAY);
+                        g2d.drawRect(c * exportCellSize, r * exportCellSize, exportCellSize, exportCellSize);
+                    }
+                }
+                g2d.dispose();
+                String format = isJpeg ? "jpg" : "png";
+                ImageIO.write(image, format, new File(fullPath));
+                JOptionPane.showMessageDialog(this, "Успішно збережено у форматі " + format.toUpperCase() + "!", "Успіх", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, "Помилка збереження: " + e.getMessage(), "Помилка", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     private void initGrid() {
@@ -127,8 +187,40 @@ public class App extends JFrame {
     }
 
     private void drawNameArsenii() {
-        // TODO:
+        int[][] ornament = {
+                {2,0,0,0,0,0,0,1,0,0,0,0,0,0,2},
+                {0,0,0,0,0,0,1,1,1,0,0,0,0,0,0},
+                {0,0,1,1,0,0,1,2,1,0,0,1,1,0,0},
+                {0,0,1,2,0,0,1,2,1,0,0,2,1,0,0},
+                {0,0,0,0,2,1,2,1,2,1,2,0,0,0,0},
+                {0,0,0,0,1,1,0,1,0,1,1,0,0,0,0},
+                {0,1,1,1,2,0,2,0,2,0,2,1,1,1,0},
+                {1,1,2,2,1,1,0,0,0,1,1,2,2,1,1},
+                {0,1,1,1,2,0,2,0,2,0,2,1,1,1,0},
+                {0,0,0,0,1,1,0,1,0,1,1,0,0,0,0},
+                {0,0,0,0,2,1,2,1,2,1,2,0,0,0,0},
+                {0,0,1,2,0,0,1,2,1,0,0,2,1,0,0},
+                {0,0,1,1,0,0,1,2,1,0,0,1,1,0,0},
+                {0,0,0,0,0,0,1,1,1,0,0,0,0,0,0},
+                {2,0,0,0,0,0,0,1,0,0,0,0,0,0,2}
+        };
+
+        int startRow = ROWS / 2 - ornament.length / 2;
+        int startCol = COLS / 2 - ornament[0].length / 2;
+
+        for (int r = 0; r < ornament.length; r++) {
+            for (int c = 0; c < ornament[r].length; c++) {
+                if (startRow + r >= 0 && startRow + r < ROWS && startCol + c >= 0 && startCol + c < COLS) {
+                    if (ornament[r][c] == 1) {
+                        grid[startRow + r][startCol + c] = Color.RED;
+                    } else if (ornament[r][c] == 2) {
+                        grid[startRow + r][startCol + c] = Color.BLACK;
+                    }
+                }
+            }
+        }
     }
+
 
     private void paintPixel(int x, int y) {
         int cellWidth = canvas.getWidth() / COLS;
