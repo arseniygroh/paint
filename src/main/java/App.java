@@ -105,20 +105,35 @@ public class App extends JFrame {
         saveButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         saveButton.addActionListener(e -> saveImageToFile());
 
+        JButton openButton = new JButton("Відкрити орнамент");
+        openButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        openButton.addActionListener(e -> openImageFromFile());
+
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         JLabel colorLabel = new JLabel("Поточний колір:");
         colorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         toolsPanel.add(colorLabel);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 5)));
+
         toolsPanel.add(colorIndicator);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         toolsPanel.add(colorButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         toolsPanel.add(eraserButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         toolsPanel.add(clearButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         toolsPanel.add(saveButton);
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        toolsPanel.add(saveButton);
+
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        toolsPanel.add(openButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
 
         add(toolsPanel, BorderLayout.EAST);
@@ -128,7 +143,7 @@ public class App extends JFrame {
     }
 
     private void saveImageToFile() {
-        FileDialog fd = new FileDialog(this, "Зберегти вишивку (допишіть .png або .jpg)", FileDialog.SAVE);
+        FileDialog fd = new FileDialog(this, "Зберегти вишивку (.png або .jpg)", FileDialog.SAVE);
         fd.setVisible(true);
         String directory = fd.getDirectory();
         String filename = fd.getFile();
@@ -178,6 +193,43 @@ public class App extends JFrame {
         }
     }
 
+    private void openImageFromFile() {
+        FileDialog fd = new FileDialog(this, "Відкрити зображження", FileDialog.LOAD);
+        fd.setVisible(true);
+        String directory = fd.getDirectory();
+        String filename = fd.getFile();
+
+        if (filename != null) {
+            try {
+                File file = new File(directory + filename);
+                BufferedImage image = ImageIO.read(file);
+                if (image != null) {
+                    int exportCellSize = 20;
+
+                    for (int r = 0; r < ROWS; r++) {
+                        for (int c = 0; c < COLS; c++) {
+                            // центр клітинки
+                            int pixelX = c * exportCellSize + (exportCellSize / 2);
+                            int pixelY = r * exportCellSize + (exportCellSize / 2);
+
+                            if (pixelX < image.getWidth() && pixelY < image.getHeight()) {
+                                int rgb = image.getRGB(pixelX, pixelY);
+                                grid[r][c] = new Color(rgb);
+                            } else {
+                                grid[r][c] = Color.WHITE;
+                            }
+                        }
+                    }
+                    canvas.repaint();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Не правильний формат", "Помилка", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, "Помилка відкриття: " + e.getMessage(), "Помилка", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
     private void initGrid() {
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
@@ -220,7 +272,6 @@ public class App extends JFrame {
             }
         }
     }
-
 
     private void paintPixel(int x, int y) {
         int cellWidth = canvas.getWidth() / COLS;
