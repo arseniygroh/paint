@@ -133,9 +133,6 @@ public class App extends JFrame {
         toolsPanel.add(saveButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-        toolsPanel.add(saveButton);
-
         verticalSym = new JCheckBox("Вертикальна симетрія");
         verticalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
         horizontalSym = new JCheckBox("Горизонтальна симетрія");
@@ -154,10 +151,56 @@ public class App extends JFrame {
         toolsPanel.add(verticalSym);
         toolsPanel.add(horizontalSym);
         toolsPanel.add(diagonalSym);
+
+        JButton duplicateButton = new JButton("Дублювати орнамент");
+        duplicateButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        duplicateButton.addActionListener(e -> duplicateOrnament());
+
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        toolsPanel.add(duplicateButton);
+
         add(toolsPanel, BorderLayout.EAST);
 
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void duplicateOrnament() {
+        String stepXStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по горизонталі:");
+        String stepYStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по вертикалі:");
+
+        try {
+            int stepX = Integer.parseInt(stepXStr);
+            int stepY = Integer.parseInt(stepYStr);
+
+            if (stepX == 0 && stepY == 0) return;
+
+            Color[][] currentImg = new Color[ROWS][COLS];
+            for (int r = 0; r < ROWS; r++) {
+                for (int c = 0; c < COLS; c++) {
+                    currentImg[r][c] = grid[r][c];
+                }
+            }
+
+            for (int i = 0; i < ROWS; i++) {
+                for (int j = 0; j < COLS; j++) {
+                    if (!currentImg[i][j].equals(Color.WHITE)) {
+                        int newRow = i + stepY;
+                        int newCol = j + stepX;
+                        if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                            grid[newRow][newCol] = currentImg[i][j];
+                        } else {
+                            JOptionPane.showMessageDialog(this, "Вилізли за межі канвасу", "Помилка", JOptionPane.ERROR_MESSAGE);
+                            return;
+                        }
+                    }
+                }
+            }
+            canvas.repaint();
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Введіть ціле число", "Помилка вводу", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void saveImageToFile() {
@@ -196,7 +239,6 @@ public class App extends JFrame {
                     for (int c = 0; c < COLS; c++) {
                         g2d.setColor(grid[r][c]);
                         g2d.fillRect(c * exportCellSize, r * exportCellSize, exportCellSize, exportCellSize);
-
                         g2d.setColor(Color.LIGHT_GRAY);
                         g2d.drawRect(c * exportCellSize, r * exportCellSize, exportCellSize, exportCellSize);
                     }
