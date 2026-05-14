@@ -12,6 +12,10 @@ public class App extends JFrame {
     private Color[][] grid = new Color[ROWS][COLS];
     private Color currentColor = Color.RED;
 
+    private JCheckBox verticalSym;
+    private JCheckBox horizontalSym;
+    private JCheckBox diagonalSym;
+
     private JPanel canvas;
 
     public App() {
@@ -127,15 +131,29 @@ public class App extends JFrame {
         toolsPanel.add(clearButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         toolsPanel.add(saveButton);
-        toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
 
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         toolsPanel.add(saveButton);
 
-        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-        toolsPanel.add(openButton);
-        toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        verticalSym = new JCheckBox("Вертикальна симетрія");
+        verticalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
+        horizontalSym = new JCheckBox("Горизонтальна симетрія");
+        horizontalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
+        diagonalSym = new JCheckBox("Діагональ");
+        diagonalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 0)));
+        JLabel symLabel = new JLabel("Симетрія:");
+        symLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 5)));
+        toolsPanel.add(openButton);
+        toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        toolsPanel.add(symLabel);
+        toolsPanel.add(verticalSym);
+        toolsPanel.add(horizontalSym);
+        toolsPanel.add(diagonalSym);
         add(toolsPanel, BorderLayout.EAST);
 
         pack();
@@ -284,6 +302,15 @@ public class App extends JFrame {
 
         if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
             grid[row][col] = currentColor;
+            if (verticalSym.isSelected()) {
+                grid[row][COLS - 1 - col] = currentColor;
+            }
+            if (horizontalSym.isSelected()) {
+                grid[ROWS - 1 - row][col] = currentColor;
+            }
+            if (diagonalSym.isSelected()) {
+                grid[ROWS - 1 - row][COLS - 1 - col] = currentColor;
+            }
             canvas.repaint();
         }
     }
