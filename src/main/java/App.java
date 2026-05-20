@@ -167,37 +167,42 @@ public class App extends JFrame {
 
     private void duplicateOrnament() {
         String stepXStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по горизонталі:");
-        String stepYStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по вертикалі:");
+        if (stepXStr == null) return;
+
+        String stepYStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по вертикалі (0, якщо тільки вбік):");
+        if (stepYStr == null) return;
+
+        String countStr = JOptionPane.showInputDialog(this, "Скільки разів продублювати візерунок (в кожну сторону)?");
+        if (countStr == null) return;
 
         try {
-            int stepX = Integer.parseInt(stepXStr);
-            int stepY = Integer.parseInt(stepYStr);
+            int stepX = Integer.parseInt(stepXStr.trim());
+            int stepY = Integer.parseInt(stepYStr.trim());
+            int count = Integer.parseInt(countStr.trim());
+            if ((stepX == 0 && stepY == 0) || count <= 0) return;
 
-            if (stepX == 0 && stepY == 0) return;
-
-            Color[][] currentImg = new Color[ROWS][COLS];
+            Color[][] originalImage = new Color[ROWS][COLS];
             for (int r = 0; r < ROWS; r++) {
                 for (int c = 0; c < COLS; c++) {
-                    currentImg[r][c] = grid[r][c];
+                    originalImage[r][c] = grid[r][c];
                 }
             }
-
-            for (int i = 0; i < ROWS; i++) {
-                for (int j = 0; j < COLS; j++) {
-                    if (!currentImg[i][j].equals(Color.WHITE)) {
-                        int newRow = i + stepY;
-                        int newCol = j + stepX;
-                        if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
-                            grid[newRow][newCol] = currentImg[i][j];
-                        } else {
-                            JOptionPane.showMessageDialog(this, "Вилізли за межі канвасу", "Помилка", JOptionPane.ERROR_MESSAGE);
-                            return;
+            for (int r = 0; r < ROWS; r++) {
+                for (int c = 0; c < COLS; c++) {
+                    if (!originalImage[r][c].equals(Color.WHITE)) {
+                        Color pixelColor = originalImage[r][c];
+                        for (int i = -count; i <= count; i++) {
+                            if (i == 0) continue;
+                            int newRow = r + (stepY * i);
+                            int newCol = c + (stepX * i);
+                            if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                                grid[newRow][newCol] = pixelColor;
+                            }
                         }
                     }
                 }
             }
             canvas.repaint();
-
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Введіть ціле число", "Помилка вводу", JOptionPane.ERROR_MESSAGE);
         }
