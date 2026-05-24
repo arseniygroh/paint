@@ -214,7 +214,7 @@ public class App extends JFrame {
         String directory = fd.getDirectory();
         String filename = fd.getFile();
 
-        if (filename != null) {
+        if (filename != null && filename.trim() != "") {
 
             String lowerName = filename.toLowerCase();
             boolean isJpeg = lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg");
