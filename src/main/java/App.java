@@ -19,12 +19,11 @@ public class App extends JFrame {
     private JPanel canvas;
 
     public App() {
-        setTitle("Піксельна вишивка. Автор: Арсеній Грох");
+        setTitle("Paint replica");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
         initGrid();
-        drawNameArsenii();
 
         canvas = new JPanel() {
             @Override
@@ -64,7 +63,7 @@ public class App extends JFrame {
         JPanel toolsPanel = new JPanel();
         toolsPanel.setPreferredSize(new Dimension(200, 0));
         toolsPanel.setBackground(new Color(240, 240, 240));
-        toolsPanel.setBorder(BorderFactory.createTitledBorder("Інструменти"));
+        toolsPanel.setBorder(BorderFactory.createTitledBorder("Tools"));
         toolsPanel.setLayout(new BoxLayout(toolsPanel, BoxLayout.Y_AXIS));
 
 
@@ -76,12 +75,12 @@ public class App extends JFrame {
         colorIndicator.setAlignmentX(Component.CENTER_ALIGNMENT);
 
 
-        JButton colorButton = new JButton("Обрати колір");
+        JButton colorButton = new JButton("Choose a color");
         colorButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         colorButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                Color newColor = JColorChooser.showDialog(App.this, "Оберіть колір", currentColor);
+                Color newColor = JColorChooser.showDialog(App.this, "Choose a color", currentColor);
                 if (newColor != null) {
                     currentColor = newColor;
                     colorIndicator.setBackground(currentColor);
@@ -90,7 +89,7 @@ public class App extends JFrame {
         });
 
 
-        JButton eraserButton = new JButton("Гумка");
+        JButton eraserButton = new JButton("Rubber");
         eraserButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         eraserButton.addActionListener(e -> {
             currentColor = Color.WHITE;
@@ -98,23 +97,23 @@ public class App extends JFrame {
         });
 
 
-        JButton clearButton = new JButton("Очистити все");
+        JButton clearButton = new JButton("Clear all");
         clearButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         clearButton.addActionListener(e -> {
             initGrid();
             canvas.repaint();
         });
 
-        JButton saveButton = new JButton("Зберегти орнамент");
+        JButton saveButton = new JButton("Save canvas");
         saveButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         saveButton.addActionListener(e -> saveImageToFile());
 
-        JButton openButton = new JButton("Відкрити орнамент");
+        JButton openButton = new JButton("Load canvas");
         openButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         openButton.addActionListener(e -> openImageFromFile());
 
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 20)));
-        JLabel colorLabel = new JLabel("Поточний колір:");
+        JLabel colorLabel = new JLabel("Selected color:");
         colorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         toolsPanel.add(colorLabel);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 5)));
@@ -133,15 +132,15 @@ public class App extends JFrame {
         toolsPanel.add(saveButton);
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        verticalSym = new JCheckBox("Вертикальна симетрія");
+        verticalSym = new JCheckBox("Vertical symmetry");
         verticalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
-        horizontalSym = new JCheckBox("Горизонтальна симетрія");
+        horizontalSym = new JCheckBox("Horizontal symmetry");
         horizontalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
-        diagonalSym = new JCheckBox("Діагональ");
+        diagonalSym = new JCheckBox("Diagonal");
         diagonalSym.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 0)));
-        JLabel symLabel = new JLabel("Симетрія:");
+        JLabel symLabel = new JLabel("Symmetry:");
         symLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         toolsPanel.add(Box.createRigidArea(new Dimension(0, 5)));
@@ -152,7 +151,7 @@ public class App extends JFrame {
         toolsPanel.add(horizontalSym);
         toolsPanel.add(diagonalSym);
 
-        JButton duplicateButton = new JButton("Дублювати орнамент");
+        JButton duplicateButton = new JButton("Dabble picture");
         duplicateButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         duplicateButton.addActionListener(e -> duplicateOrnament());
 
@@ -166,13 +165,13 @@ public class App extends JFrame {
     }
 
     private void duplicateOrnament() {
-        String stepXStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по горизонталі:");
+        String stepXStr = JOptionPane.showInputDialog(this, "Enter a step for horizontal copying:");
         if (stepXStr == null) return;
 
-        String stepYStr = JOptionPane.showInputDialog(this, "Введіть крок дублювання по вертикалі (0, якщо тільки вбік):");
+        String stepYStr = JOptionPane.showInputDialog(this, "Enter a step for vertical copying:");
         if (stepYStr == null) return;
 
-        String countStr = JOptionPane.showInputDialog(this, "Скільки разів продублювати візерунок (в кожну сторону)?");
+        String countStr = JOptionPane.showInputDialog(this, "How many times to copy the picture (every side)?");
         if (countStr == null) return;
 
         try {
@@ -204,12 +203,12 @@ public class App extends JFrame {
             }
             canvas.repaint();
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Введіть ціле число", "Помилка вводу", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Enter an integer", "Invalid input", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void saveImageToFile() {
-        FileDialog fd = new FileDialog(this, "Зберегти вишивку (.png або .jpg)", FileDialog.SAVE);
+        FileDialog fd = new FileDialog(this, "Save the canvas (.png or .jpg)", FileDialog.SAVE);
         fd.setVisible(true);
         String directory = fd.getDirectory();
         String filename = fd.getFile();
@@ -251,15 +250,15 @@ public class App extends JFrame {
                 g2d.dispose();
                 String format = isJpeg ? "jpg" : "png";
                 ImageIO.write(image, format, new File(fullPath));
-                JOptionPane.showMessageDialog(this, "Успішно збережено у форматі " + format.toUpperCase() + "!", "Успіх", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Saved successfully in a format " + format.toUpperCase() + "!", "Success", JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Помилка збереження: " + e.getMessage(), "Помилка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Error during saving: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
     private void openImageFromFile() {
-        FileDialog fd = new FileDialog(this, "Відкрити зображження", FileDialog.LOAD);
+        FileDialog fd = new FileDialog(this, "Open a picture", FileDialog.LOAD);
         fd.setVisible(true);
         String directory = fd.getDirectory();
         String filename = fd.getFile();
@@ -273,7 +272,6 @@ public class App extends JFrame {
 
                     for (int r = 0; r < ROWS; r++) {
                         for (int c = 0; c < COLS; c++) {
-                            // центр клітинки
                             int pixelX = c * exportCellSize + (exportCellSize / 2);
                             int pixelY = r * exportCellSize + (exportCellSize / 2);
 
@@ -287,10 +285,10 @@ public class App extends JFrame {
                     }
                     canvas.repaint();
                 } else {
-                    JOptionPane.showMessageDialog(this, "Не правильний формат", "Помилка", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Incorrect format", "Error", JOptionPane.ERROR_MESSAGE);
                 }
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Помилка відкриття: " + e.getMessage(), "Помилка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Error during loading: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -303,40 +301,6 @@ public class App extends JFrame {
         }
     }
 
-    private void drawNameArsenii() {
-        int[][] ornament = {
-                {2,0,0,0,0,0,0,1,0,0,0,0,0,0,2},
-                {0,0,0,0,0,0,1,1,1,0,0,0,0,0,0},
-                {0,0,1,1,0,0,1,2,1,0,0,1,1,0,0},
-                {0,0,1,2,0,0,1,2,1,0,0,2,1,0,0},
-                {0,0,0,0,2,1,2,1,2,1,2,0,0,0,0},
-                {0,0,0,0,1,1,0,1,0,1,1,0,0,0,0},
-                {0,1,1,1,2,0,2,0,2,0,2,1,1,1,0},
-                {1,1,2,2,1,1,0,0,0,1,1,2,2,1,1},
-                {0,1,1,1,2,0,2,0,2,0,2,1,1,1,0},
-                {0,0,0,0,1,1,0,1,0,1,1,0,0,0,0},
-                {0,0,0,0,2,1,2,1,2,1,2,0,0,0,0},
-                {0,0,1,2,0,0,1,2,1,0,0,2,1,0,0},
-                {0,0,1,1,0,0,1,2,1,0,0,1,1,0,0},
-                {0,0,0,0,0,0,1,1,1,0,0,0,0,0,0},
-                {2,0,0,0,0,0,0,1,0,0,0,0,0,0,2}
-        };
-
-        int startRow = ROWS / 2 - ornament.length / 2;
-        int startCol = COLS / 2 - ornament[0].length / 2;
-
-        for (int r = 0; r < ornament.length; r++) {
-            for (int c = 0; c < ornament[r].length; c++) {
-                if (startRow + r >= 0 && startRow + r < ROWS && startCol + c >= 0 && startCol + c < COLS) {
-                    if (ornament[r][c] == 1) {
-                        grid[startRow + r][startCol + c] = Color.RED;
-                    } else if (ornament[r][c] == 2) {
-                        grid[startRow + r][startCol + c] = Color.BLACK;
-                    }
-                }
-            }
-        }
-    }
 
     private void paintPixel(int x, int y) {
         int cellWidth = canvas.getWidth() / COLS;
